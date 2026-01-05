@@ -1,0 +1,107 @@
+syntax = "proto3";
+
+package ledger.v1;
+
+option go_package = "github.com/helios/backend/pkg/proto/ledger";
+
+service LedgerService {
+  // Core Operations
+  rpc ReserveFunds (ReserveRequest) returns (ReserveResponse);
+  rpc ReleaseFunds (ReleaseRequest) returns (ReleaseResponse);
+  rpc TradeSettlement (TradeRequest) returns (TradeResponse);
+  
+  // Chain Operations
+  rpc Deposit (DepositRequest) returns (DepositResponse);
+  rpc WithdrawalSettlement (WithdrawalRequest) returns (WithdrawalResponse);
+  
+  // Queries
+  rpc GetBalance (GetBalanceRequest) returns (GetBalanceResponse);
+}
+
+// Common Types
+
+message ReserveRequest {
+  string tenant_id = 1;
+  string user_id = 2;
+  string currency = 3;
+  string amount = 4; // Signed String
+  string idempotency_key = 5;
+}
+
+message ReserveResponse {
+  string transaction_id = 1;
+  string status = 2; // 'POSTED'
+}
+
+message ReleaseRequest {
+  string tenant_id = 1;
+  string user_id = 2;
+  string currency = 3;
+  string amount = 4;
+  string idempotency_key = 5;
+}
+
+message ReleaseResponse {
+  string transaction_id = 1;
+  string status = 2;
+}
+
+message TradeRequest {
+  string tenant_id = 1;
+  string match_id = 2;
+  string symbol = 3;
+  string maker_user_id = 4;
+  string maker_order_id = 5;
+  string taker_user_id = 6;
+  string taker_order_id = 7;
+  string price = 8;
+  string quantity = 9;
+  string maker_fee = 10;
+  string taker_fee = 11;
+}
+
+message TradeResponse {
+  string transaction_id = 1;
+  string status = 2;
+}
+
+message DepositRequest {
+  string tenant_id = 1;
+  string user_id = 2;
+  string currency = 3;
+  string amount = 4;
+  string chain_tx_hash = 5;
+  string chain_log_index = 6;
+  string idempotency_key = 7;
+}
+
+message DepositResponse {
+  string transaction_id = 1;
+  string status = 2;
+}
+
+message WithdrawalRequest {
+  string tenant_id = 1;
+  string user_id = 2;
+  string currency = 3;
+  string amount = 4;
+  string batch_id = 5;
+  string idempotency_key = 6;
+}
+
+message WithdrawalResponse {
+  string transaction_id = 1;
+  string status = 2;
+}
+
+message GetBalanceRequest {
+  string tenant_id = 1;
+  string user_id = 2;
+  string currency = 3;
+}
+
+message GetBalanceResponse {
+  string available = 1;
+  string locked = 2;
+  int64 timestamp_ms = 3;
+}

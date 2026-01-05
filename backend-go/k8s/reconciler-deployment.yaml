@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reconciler-deployment
+  namespace: default
+  labels:
+    app: reconciler
+spec:
+  replicas: 1 # Standard simplified approach: Singleton Auditor
+  selector:
+    matchLabels:
+      app: reconciler
+  template:
+    metadata:
+      labels:
+        app: reconciler
+    spec:
+      containers:
+      - name: reconciler
+        image: reconciler:latest # Replace with real registry path
+        imagePullPolicy: IfNotPresent
+        # Command override if needed to specify loop mode vs oneshot
+        # command: ["/app/reconciler", "--mode=continuous"] 
+        envFrom:
+        - configMapRef:
+            name: ledger-config
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+          limits:
+            cpu: "200m"
+            memory: "256Mi"
